@@ -1,6 +1,6 @@
 # FMAN61 Optimization – Project, Alternative 1 (Gauss–Newton)
 
-Group project (3 students, Persons A, B, C) in the course FMAN61 at LTH.
+Group project (3 students: A = Sean, B = Uno, C = Vincent) in the course FMAN61 at LTH.
 Python version of the project. Full spec: `Project26 - Python.pdf`.
 
 ## Rules for Claude in this repo
@@ -81,20 +81,20 @@ Conventions:
 
 | File | Owner | Status |
 |---|---|---|
-| `A/linesearch.py` | A | **Complete and tested** (Armijo, overflow/NaN -> treated as too long) |
-| `A/test_linesearch.py` | A | Complete |
-| `A/jacobian.py` | A | Outline (central differences, h = eps^(1/3), 2n evals) |
-| `A/test_jacobian.py` | A | Outline done |
-| `B/gauss_newton.py` | B | Outline |
-| `B/test_gauss_newton.py` | B | Outline done: synthetic data with known x; zero-residual case (fast final convergence, lamb -> 1); F'(0) < 0 every iteration; bad starting points fail cleanly |
-| `C/run_experiments.py` | C | Outline: plot data (semilogy), starting-point lists (fixed seed), `smart_start_phi2` ("peeling": fit slow phase on late data via polyfit of log y, subtract, fit fast phase on early data), run all 4 cases, full printout phi2 + data2 |
+| `Sean/linesearch.py` | Sean (A) | **Complete and tested** (Armijo, overflow/NaN -> treated as too long) |
+| `Sean/test_linesearch.py` | Sean (A) | Complete |
+| `Sean/jacobian.py` | Sean (A) | Outline (central differences, h = eps^(1/3), 2n evals) |
+| `Sean/test_jacobian.py` | Sean (A) | Outline done |
+| `Uno/gauss_newton.py` | Uno (B) | Outline |
+| `Uno/test_gauss_newton.py` | Uno (B) | Outline done: synthetic data with known x; zero-residual case (fast final convergence, lamb -> 1); F'(0) < 0 every iteration; bad starting points fail cleanly |
+| `Vincent/run_experiments.py` | Vincent (C) | Outline: plot data (semilogy), starting-point lists (fixed seed), `smart_start_phi2` ("peeling": fit slow phase on late data via polyfit of log y, subtract, fit fast phase on early data), run all 4 cases, full printout phi2 + data2 |
 
-Each person works in their own folder: `A/`, `B/`, `C/` (plain file names,
+Each person works in their own folder: `Sean/`, `Uno/`, `Vincent/` (plain file names,
 so imports like `from linesearch import armijo` work). Given Canvas files
 (`func_gn.py`, `grad.py`, `data*.json`) stay in the project root.
 Run from the project root with all folders on the path, e.g.:
 
-    PYTHONPATH=.:A:B:C python3 C/run_experiments.py
+    PYTHONPATH=.:Sean:Uno:Vincent python3 Vincent/run_experiments.py
 
 For the final hand-in, `gauss_newton.py` must be submitted under that exact name.
 

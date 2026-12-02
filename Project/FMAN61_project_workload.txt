@@ -45,7 +45,7 @@ Person B - Gauss-Newton algorithm
   [ ] Report: motivation for the termination criteria, full
       iteration printout for phi2 + data2
 
-Person C - Experiments and starting points
+Vincent - Experiments and starting points
   [ ] Plot data1 and data2, get a feel for the curves
       (can start right away, no need to wait for B)
   [ ] Test script: phi1 and phi2 on data1 and data2,
