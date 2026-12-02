@@ -3,6 +3,8 @@
 Group project (3 students: A = Sean, B = Uno, C = Vincent) in the course FMAN61 at LTH.
 Python version of the project. Full spec: `Project26 - Python.pdf`.
 
+**Deadline: 8 December 2026.** Plan the work backwards from this date.
+
 ## Rules for Claude in this repo
 
 - **Outline only, by default.** Write skeletons: signatures, docstrings,
@@ -98,4 +100,8 @@ Run from the project root with all folders on the path, e.g.:
 
 For the final hand-in, `gauss_newton.py` must be submitted under that exact name.
 
-Review rule for the demo: A reviews B, B reviews C, C reviews A.
+Review rule for the demo: everyone must understand ALL the code.
+Each person reviews both others' parts (Sean: Uno + Vincent, Uno: Sean +
+Vincent, Vincent: Sean + Uno). Authors walk through their part line by line;
+reviewers must be able to explain and re-derive every line.
+When helping, explain theory so all three can follow any file.

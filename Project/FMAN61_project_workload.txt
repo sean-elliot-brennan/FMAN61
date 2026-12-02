@@ -2,6 +2,8 @@ FMAN61 PROJECT - ALTERNATIVE 1 (GAUSS-NEWTON)
 Workload outline for a group of three
 ==================================================
 
+DEADLINE: 8 December 2026
+
 OUR TASK
 --------
 Write a Python function gauss_newton(phi, t, y, x0, tol, printout, plotout)
@@ -73,13 +75,19 @@ REVIEW RULE (important for the demo)
 At the demo the teacher can ask ANY of us about ANY line of code.
 No AI is allowed during the demo.
 
-  - A reviews B's code
-  - B reviews C's code
-  - C reviews A's code
+  - EVERYONE reviews ALL code, not just one other person's part:
+      Sean reviews Uno's and Vincent's code
+      Uno reviews Sean's and Vincent's code
+      Vincent reviews Sean's and Uno's code
+  - The author explains their part line by line to the other two
+    (theory first, then code). Reviewers ask "why?" until they get it.
+  - Reviewer's check: can I explain every line, and re-derive it
+    without looking? If not, the author explains again.
 
-Before the demo: one session where each person explains their part
+Before the demo: one session per part where the author explains it
 to the other two. Practice small changes, e.g. "test the line search
 on this function" or "change the stopping rule to ...".
+Rotate who answers: the teacher may ask anyone about any part.
 
 
 ADMIN
