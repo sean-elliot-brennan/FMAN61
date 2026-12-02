@@ -1,0 +1,90 @@
+FMAN61 PROJECT - ALTERNATIVE 1 (GAUSS-NEWTON)
+Workload outline for a group of three
+==================================================
+
+OUR TASK
+--------
+Write a Python function gauss_newton(phi, t, y, x0, tol, printout, plotout)
+that fits the drug-concentration model
+
+    phi(t; x) = x1*exp(-x2*t) + x3*exp(-x4*t)
+
+to measured data by least squares. Then use it to answer the report
+questions and pass the code demonstration.
+
+It must return: x, N_eval, N_iter, normg
+(N_eval counts ALL evaluations of phi, including numerical
+differentiation and the line search.)
+
+
+PARTS OF THE WORK
+-----------------
+1. Line search (Armijo)                     - mostly done
+2. Derivatives (Jacobian via grad.py)       - incl. counting N_eval
+3. Gauss-Newton loop                        - direction, step, stopping
+4. Experiments                              - 4 cases, many starting points
+5. Starting-point strategy (phi2 + data2)   - hardest thinking part
+6. Report (4-5 pages + code) and demo
+
+
+WHO DOES WHAT
+-------------
+Person A - Line search and derivatives
+  [ ] Finish and test linesearch.py (test_linesearch.py)
+  [ ] Write the Jacobian function on top of grad.py
+  [ ] Make sure N_eval is counted correctly everywhere
+  [ ] Report: motivation for the line-search choice
+
+Person B - Gauss-Newton algorithm
+  [ ] gauss_newton.py: residual r, f = sum(r^2)
+  [ ] Direction from J d = -r using numpy.linalg.lstsq
+      (no inv, do not form J^T J)
+  [ ] Call the line search, update x
+  [ ] Termination criteria
+  [ ] Printout of each iteration and plot of data + fitted curve
+  [ ] Report: motivation for the termination criteria, full
+      iteration printout for phi2 + data2
+
+Person C - Experiments and starting points
+  [ ] Plot data1 and data2, get a feel for the curves
+      (can start right away, no need to wait for B)
+  [ ] Test script: phi1 and phi2 on data1 and data2,
+      many starting points, no manual edits between runs
+  [ ] Convergence tables (iterations, N_eval, minimizer, max|r|)
+  [ ] Strategy for choosing a starting point for phi2 + data2
+  [ ] Report: minimizers for all four cases, tables, discussion,
+      starting-point strategy
+
+
+REPORT CHECKLIST (all of us)
+----------------------------
+  [ ] Names, personal ID numbers, supervisor's name
+  [ ] Minimizers in all four cases + max(abs(r))
+  [ ] Motivation for line search and termination criteria
+  [ ] Table + discussion: effect of starting points on convergence
+  [ ] Starting-point strategy for phi2
+  [ ] Full iteration printout for phi2 + data2
+  [ ] Code in an appendix
+  Group representative uploads the report ONE WEEK before the demo.
+
+
+REVIEW RULE (important for the demo)
+------------------------------------
+At the demo the teacher can ask ANY of us about ANY line of code.
+No AI is allowed during the demo.
+
+  - A reviews B's code
+  - B reviews C's code
+  - C reviews A's code
+
+Before the demo: one session where each person explains their part
+to the other two. Practice small changes, e.g. "test the line search
+on this function" or "change the stopping rule to ...".
+
+
+ADMIN
+-----
+  [ ] Choose a group representative (uploads report, books slots)
+  [ ] Book a demo time slot in Canvas
+  [ ] After the demo: add the requested changes, highlight them in
+      colour, upload final report within one week
