@@ -31,13 +31,13 @@ PARTS OF THE WORK
 
 WHO DOES WHAT
 -------------
-Person A - Line search and derivatives
+Person Sean - Line search and derivatives
   [ ] Finish and test linesearch.py (test_linesearch.py)
   [ ] Write the Jacobian function on top of grad.py
   [ ] Make sure N_eval is counted correctly everywhere
   [ ] Report: motivation for the line-search choice
 
-Person B - Gauss-Newton algorithm
+Person Uno - Gauss-Newton algorithm
   [ ] gauss_newton.py: residual r, f = sum(r^2)
   [ ] Direction from J d = -r using numpy.linalg.lstsq
       (no inv, do not form J^T J)
