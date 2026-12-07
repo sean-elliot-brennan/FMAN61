@@ -5,7 +5,7 @@ and then we know what the answer must be.
 """
 import numpy as np
 
-from func_gn import phi1, phi2        # given files
+from Project.Sean.func_gn import phi1, phi2        # given files
 from gauss_newton import gauss_newton
 
 

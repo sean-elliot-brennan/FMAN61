@@ -11,7 +11,7 @@ import time
 import numpy as np
 import matplotlib.pyplot as plt
 
-from func_gn import get_data_json, phi1, phi2   # given files
+from Project.Sean.func_gn import get_data_json, phi1, phi2   # given files
 from gauss_newton import gauss_newton           # Person B
 
 TOL = 1e-4

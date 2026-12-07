@@ -18,7 +18,7 @@ the supervisor and state it in the report.)
 import numpy as np
 
 
-def jacobian(r, x):
+def jacobian(r, x, r_x):
     """Central-difference Jacobian of r at x.
 
     r : function, r(x) -> np.ndarray of length m
@@ -33,21 +33,33 @@ def jacobian(r, x):
     #  and h = eps^(1/3) balances the two.)
     h = np.finfo(float).eps ** (1 / 3)
 
-    n = len(x)
     # TODO: evaluate r once to find m, OR pass m in to save an evaluation
+
     # TODO: J = np.zeros((m, n))
+    m =  len(r_x)
+    n = len(x)
+    J = np.zeros((m, n))
 
     n_evals = 0
+    
     for j in range(n):
+        x_plus = x.copy()
+        x_minus = x.copy()
+
         # TODO: x_plus  = copy of x with x[j] + h
+        x_plus[j] = x[j] + h
         # TODO: x_minus = copy of x with x[j] - h
         #       (use x.copy(), otherwise you change x itself!)
-        # TODO: J[:, j] = (r(x_plus) - r(x_minus)) / (2*h)
-        # TODO: n_evals += 2
-        pass
+        x_minus[j] = x[j] - h
 
-    raise NotImplementedError("Person A: fill in jacobian()")
-    # return J, n_evals
+        # TODO: J[:, j] = (r(x_plus) - r(x_minus)) / (2*h)
+
+        J[:, j] = (r(x_plus) - r(x_minus)) / (2*h)
+        # TODO: n_evals += 2
+
+        n_evals += 2
+
+    return J, n_evals
 
 
 def gradient_of_f(J, r_x):
@@ -57,7 +69,7 @@ def gradient_of_f(J, r_x):
     So once we have J and r at the current point, the gradient is free.
     """
     # TODO: return 2 * J.T @ r_x
-    raise NotImplementedError("Person A: fill in gradient_of_f()")
+    return 2 * J.T @ r_x
 
 
 # ---------------------------------------------------------------------
