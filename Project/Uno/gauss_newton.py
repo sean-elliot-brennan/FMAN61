@@ -13,7 +13,18 @@ Each iteration:
   4. Stop when we are close enough to a minimum.
 """
 from typing import Callable, Tuple
-import time
+import os
+import sys
+# --- Make imports work no matter how this file is run ---
+# Python only looks for modules in the folder of the script you run (Uno/)
+# plus installed packages. Sean's files (linesearch, jacobian, func_gn) live
+# in the sibling folder Sean/, so we add that folder to Python's search list.
+# If all files sit in one folder (final hand-in), this does nothing harmful.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _folder in ("Sean", "Uno", "Vincent"):
+    _path = os.path.join(_HERE, "..", _folder)
+    if os.path.isdir(_path) and _path not in sys.path:
+        sys.path.insert(0, _path)
 import numpy as np
 import matplotlib.pyplot as plt
 
@@ -28,73 +39,125 @@ def gauss_newton(phi: Callable[[np.ndarray, np.ndarray], np.ndarray],
                  tol: float,
                  printout: bool,
                  plotout: bool) -> Tuple[np.ndarray, int, int, float]:
-    """Returns (x, N_eval, N_iter, normg)."""
+    """Fit phi(x, t) to the data (t, y) by nonlinear least squares.
+
+    Returns (x, N_eval, N_iter, normg):
+      x      : the parameters we ended at
+      N_eval : how many times phi was evaluated (ALL calls: start value,
+               Jacobian, line search). One call phi(x, t) = one evaluation.
+      N_iter : number of Gauss-Newton steps taken
+      normg  : norm of the gradient of f at the returned x
+    """
+    t = np.asarray(t, dtype=float)
+    y = np.asarray(y, dtype=float)
 
     # --- Bake the data into the functions (tip from the project PDF) ---
+    # r(x) is the vector of errors "model minus data", one per data point.
     r = lambda x: phi(x, t) - y
-    f = lambda x: np.sum(r(x) ** 2)
 
     max_iter = 200          # safety limit, avoids infinite loops
-    x = np.array(x0, dtype=float)
+    x = np.array(x0, dtype=float)   # copy, so we never change the caller's x0
     N_eval = 0
     N_iter = 0
 
     # --- Starting values ---
-    # TODO: r_x = r(x); N_eval += 1
-    # TODO: f_x = np.sum(r_x**2)   (reuse r_x, no extra evaluation)
+    r_x = r(x)
+    N_eval += 1
+    if not np.all(np.isfinite(r_x)):
+        raise ValueError(f"phi is not finite at the starting point x0 = {x0}")
+    f_x = np.sum(r_x ** 2)          # reuse r_x, no extra evaluation
 
-    # TODO: if printout: print the table header
-    #   iter | x | max(abs(r)) | norm(grad) | ls fun evals | lamb
+    if printout:
+        print(f"{'iter':>4}  {'x':<50} {'max(abs(r))':>12} "
+              f"{'norm(grad)':>11} {'ls evals':>8} {'lamb':>10}")
 
-    while N_iter < max_iter:
+    n_ls, lamb = 0, 0.0      # nothing from a line search yet (shown as '-')
+    step = np.inf            # length of the last step in x
+    while True:
         # --- 1. Derivatives at the current point ---
-        # TODO: J, n = jacobian(r, x); N_eval += n
-        # TODO: g = gradient_of_f(J, r_x); normg = np.linalg.norm(g)
+        # J is m x n: column j = how all residuals change when x_j changes.
+        J, n = jacobian(r, x, r_x)
+        N_eval += n
+        # grad f = 2 J^T r  (chain rule). Costs no new phi evaluations.
+        g = gradient_of_f(J, r_x)
+        normg = np.linalg.norm(g)
 
-        # --- 2. Stopping test (see "Termination" below) ---
-        # TODO: if normg < tol: break
+        # --- 2. Printout: one row per iteration (row 0 = starting point) ---
+        if printout:
+            if N_iter > 0:
+                ls_txt = f"{n_ls:8d} {lamb:10.4g}"
+            else:
+                ls_txt = f"{'-':>8} {'-':>10}"
+            x_txt = " ".join(f"{xi:11.5f}" for xi in x)
+            print(f"{N_iter:4d}  {x_txt:<50} {np.max(np.abs(r_x)):12.6f} "
+                  f"{normg:11.4e} {ls_txt}")
 
-        # --- 3. Gauss-Newton direction ---
+        # --- 3. Stopping tests (motivate these in the report) ---
+        #  a) gradient ~ 0  -> we are at a stationary point (main test)
+        if normg < tol:
+            break
+        #  b) the step in x was tiny (relative to the size of x) -> we are
+        #     stuck, no more progress. Kept very strict (1e-10) so it only
+        #     catches failures and never stops a run that is still converging.
+        if step < 1e-10 * (1 + np.linalg.norm(x)):
+            print(f"Warning: gauss_newton stopped, step in x is tiny but "
+                  f"norm(grad) = {normg:.3e} >= tol = {tol}.")
+            break
+        #  c) safety stop
+        if N_iter >= max_iter:
+            print(f"Warning: gauss_newton stopped after max_iter = {max_iter} "
+                  f"iterations, norm(grad) = {normg:.3e} >= tol = {tol}.")
+            break
+
+        # --- 4. Gauss-Newton direction ---
         # Solve J d = -r_x in the least-squares sense.
-        # Do NOT use inv() and do NOT form J.T @ J (worse rounding).
-        # TODO: d = np.linalg.lstsq(J, -r_x, rcond=None)[0]
+        # lstsq uses a stable factorization (SVD). We never use inv() and
+        # never form J.T @ J, because that squares the condition number
+        # (more rounding errors).
+        d = np.linalg.lstsq(J, -r_x, rcond=None)[0]
 
-        # --- 4. Line search along d ---
-        # F(lamb) = f(x + lamb*d)
-        # F(0)  = f_x                (already known, free)
-        # F'(0) = g @ d              (already known, free)
-        # F'(0) < 0 means d really is a descent direction. Good to check!
-        # TODO: F = lambda lamb: f(x + lamb * d)
-        # TODO: lamb, f_new, n_ls = armijo(F, f_x, g @ d)
-        # TODO: N_eval += n_ls
+        # --- 5. Line search along d ---
+        # F(lamb) = f(x + lamb*d).  F(0) = f_x and F'(0) = g @ d are free.
+        # F'(0) < 0 means d really points downhill (descent direction).
+        dF0 = g @ d
+        if not dF0 < 0:
+            # Happens only if J lost rank or we are already at the minimum
+            # up to rounding. Stop instead of crashing.
+            print(f"Warning: gauss_newton stopped, d is not a descent "
+                  f"direction (F'(0) = {dF0:.3e}).")
+            break
 
-        # --- 5. Update ---
-        # TODO: x_old = x; x = x + lamb * d
-        # TODO: r_x = r(x); N_eval += 1
-        #       (or return r from the line search to save this evaluation)
-        # TODO: f_x = np.sum(r_x**2)
-        # TODO: N_iter += 1
+        # Remember r for every lamb the line search tries. Then the residual
+        # at the accepted point is already known and costs no extra phi call.
+        tried = {}
 
-        # --- 6. Printout ---
-        # TODO: if printout: print one row with f-strings, e.g.
-        #   print(f"{N_iter:4d} {np.array2string(x, precision=4)} "
-        #         f"{np.max(np.abs(r_x)):10.4f} {normg:10.4f} {n_ls:5d} {lamb:8.4f}")
+        def F(lamb):
+            r_try = r(x + lamb * d)
+            tried[lamb] = r_try
+            return np.sum(r_try ** 2)
 
-        # --- Second stopping test: tiny step in x ---
-        # TODO: if np.linalg.norm(x - x_old) < tol * (1 + np.linalg.norm(x)): break
-        pass
-        break  # remove when the loop is filled in
+        lamb, f_new, n_ls = armijo(F, f_x, dF0)
+        N_eval += n_ls
 
-    # --- Termination: what to motivate in the report ---
-    #  * norm(grad f) < tol       -> close to a stationary point (main test)
-    #  * small change in x        -> no more progress
-    #  * N_iter == max_iter       -> safety stop, print a warning
+        # --- 6. Update ---
+        x_new = x + lamb * d
+        step = np.linalg.norm(x_new - x)
+        x = x_new
+        r_x = tried[lamb]          # reused from the line search (free)
+        f_x = f_new
+        N_iter += 1
 
     if plotout:
-        # TODO: plot the data (t, y) as dots, and the fitted curve
-        #       phi(x, tt) on a fine grid tt = np.linspace(t.min(), t.max(), 200)
-        #       NOTE: plotting evaluations should NOT count in N_eval
-        pass
+        # Plotting evaluations are NOT counted in N_eval.
+        tt = np.linspace(t.min(), t.max(), 200)
+        plt.figure()
+        plt.plot(t, y, "o", label="data")
+        plt.plot(tt, phi(x, tt), "-", label="fitted model")
+        plt.xlabel("t")
+        plt.ylabel("y")
+        plt.title(f"Gauss-Newton fit, x = {np.array2string(x, precision=4)}")
+        plt.legend()
+        plt.grid(True)
+        plt.show()
 
-    raise NotImplementedError("Person B: fill in gauss_newton()")
-    # return x, N_eval, N_iter, normg
+    return x, N_eval, N_iter, normg
