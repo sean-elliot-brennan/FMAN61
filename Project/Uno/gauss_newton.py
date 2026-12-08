@@ -20,6 +20,10 @@ import sys
 # plus installed packages. Sean's files (linesearch, jacobian, func_gn) live
 # in the sibling folder Sean/, so we add that folder to Python's search list.
 # If all files sit in one folder (final hand-in), this does nothing harmful.
+
+
+
+
 _HERE = os.path.dirname(os.path.abspath(__file__))
 for _folder in ("Sean", "Uno", "Vincent"):
     _path = os.path.join(_HERE, "..", _folder)
@@ -30,6 +34,7 @@ import matplotlib.pyplot as plt
 
 from linesearch import armijo                  # Person A (done)
 from jacobian import jacobian, gradient_of_f   # Person A
+
 
 
 def gauss_newton(phi: Callable[[np.ndarray, np.ndarray], np.ndarray],
