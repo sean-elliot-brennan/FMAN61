@@ -16,20 +16,19 @@ def test_jacobian_simple():
     # Exact J = [[2*x0, 0     ],
     #            [x1,   x0    ],
     #            [0,    cos(x1)]]
-    # TODO: define r and a test point x (e.g. np.array([1.5, 0.7]))
     x = np.array([2.0,0.3])
     r = lambda x: np.array([x[0]**2, x[0]*x[1], np.sin(x[0])])
-    # TODO: J_exact = np.array([...])
+
     J_exact = lambda x: np.array([[2*x[0], 0],[x[1],x[0]],[np.cos(x[0]),0]])
-    # TODO: J_num, n_evals = jacobian(r, x)
+
     J_num, n_evals = jacobian(r, x, r(x))
-    # TODO: check J_num.shape == (3, 2)
+
 
     print(J_num.shape == (3,2))
-    # TODO: check n_evals == 2 * len(x)
+
     print(n_evals == 2*len(x))
 
-    # TODO: check np.max(np.abs(J_num - J_exact)) < 1e-8
+
     #       (central differences with h = eps^(1/3) give error ~ 1e-10)
     print(np.max(np.abs(J_num - J_exact(x))) < 1e-8)
 
@@ -66,7 +65,7 @@ def test_jacobian_phi2():
 
 def test_gradient():
     """gradient_of_f must equal 2 * J^T r (and use no evaluations)."""
-    # TODO: use the simple r above, compare with grad.py applied to
+
     #       f(x) = np.sum(r(x)**2)   (agreement ~ 1e-8)
 
     h = np.finfo(float).eps ** (1/3)

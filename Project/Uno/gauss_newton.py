@@ -61,15 +61,11 @@ def gauss_newton(phi: Callable[[np.ndarray, np.ndarray], np.ndarray],
     N_iter = 0
 
     # --- Starting values ---
-    r_x = r(x)
+    r_x = r(x)  
     N_eval += 1
     if not np.all(np.isfinite(r_x)):
         raise ValueError(f"phi is not finite at the starting point x0 = {x0}")
     f_x = np.sum(r_x ** 2)          # reuse r_x, no extra evaluation
-
-    if printout:
-        print(f"{'iter':>4}  {'x':<50} {'max(abs(r))':>12} "
-              f"{'norm(grad)':>11} {'ls evals':>8} {'lamb':>10}")
 
     n_ls, lamb = 0, 0.0      # nothing from a line search yet (shown as '-')
     step = np.inf            # length of the last step in x
@@ -81,17 +77,6 @@ def gauss_newton(phi: Callable[[np.ndarray, np.ndarray], np.ndarray],
         # grad f = 2 J^T r  (chain rule). Costs no new phi evaluations.
         g = gradient_of_f(J, r_x)
         normg = np.linalg.norm(g)
-
-        # --- 2. Printout: one row per iteration (row 0 = starting point) ---
-        if printout:
-            if N_iter > 0:
-                ls_txt = f"{n_ls:8d} {lamb:10.4g}"
-            else:
-                ls_txt = f"{'-':>8} {'-':>10}"
-            x_txt = " ".join(f"{xi:11.5f}" for xi in x)
-            print(f"{N_iter:4d}  {x_txt:<50} {np.max(np.abs(r_x)):12.6f} "
-                  f"{normg:11.4e} {ls_txt}")
-
         # --- 3. Stopping tests (motivate these in the report) ---
         #  a) gradient ~ 0  -> we are at a stationary point (main test)
         if normg < tol:

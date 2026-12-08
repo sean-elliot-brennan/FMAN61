@@ -33,9 +33,8 @@ def jacobian(r, x, r_x):
     #  and h = eps^(1/3) balances the two.)
     h = np.finfo(float).eps ** (1 / 3)
 
-    # TODO: evaluate r once to find m, OR pass m in to save an evaluation
 
-    # TODO: J = np.zeros((m, n))
+
     m =  len(r_x)
     n = len(x)
     J = np.zeros((m, n))
@@ -46,16 +45,16 @@ def jacobian(r, x, r_x):
         x_plus = x.copy()
         x_minus = x.copy()
 
-        # TODO: x_plus  = copy of x with x[j] + h
+
         x_plus[j] = x[j] + h
-        # TODO: x_minus = copy of x with x[j] - h
-        #       (use x.copy(), otherwise you change x itself!)
+
+
         x_minus[j] = x[j] - h
 
-        # TODO: J[:, j] = (r(x_plus) - r(x_minus)) / (2*h)
+
 
         J[:, j] = (r(x_plus) - r(x_minus)) / (2*h)
-        # TODO: n_evals += 2
+
 
         n_evals += 2
 
@@ -68,7 +67,7 @@ def gradient_of_f(J, r_x):
     Chain rule:  grad f = 2 * J^T r
     So once we have J and r at the current point, the gradient is free.
     """
-    # TODO: return 2 * J.T @ r_x
+
     return 2 * J.T @ r_x
 
 

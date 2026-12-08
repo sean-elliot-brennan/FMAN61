@@ -7,11 +7,26 @@ Models:
   phi1(x, t) = x1*exp(-x2*t)                     (2 parameters)
   phi2(x, t) = x1*exp(-x2*t) + x3*exp(-x4*t)     (4 parameters)
 """
+import os
+import sys
 import time
 import numpy as np
 import matplotlib.pyplot as plt
 
-from Project.Sean.func_gn import get_data_json, phi1, phi2   # given files
+# --- Make imports work no matter how this file is run ---
+# Python only looks for modules in the folder of the script you run
+# (Vincent/). The other files live in the sibling folders Sean/ and Uno/,
+# so we add those folders to Python's search list.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+for _folder in ("Sean", "Uno", "Vincent"):
+    _path = os.path.join(_HERE, "..", _folder)
+    if os.path.isdir(_path) and _path not in sys.path:
+        sys.path.insert(0, _path)
+# The data files (data1.json, data2.json) are in the project folder, so
+# read them from there, whatever folder the script is started from.
+os.chdir(os.path.join(_HERE, ".."))
+
+from func_gn import get_data_json, phi1, phi2   # given files
 from gauss_newton import gauss_newton           # Person B
 
 TOL = 1e-4
